@@ -1,0 +1,207 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, Arial, sans-serif;
+  background: #090b16;
+  color: #ffffff;
+}
+
+button, input {
+  font: inherit;
+}
+
+.kora-app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px;
+  background: radial-gradient(circle at 50% 35%, #252044, #090b16 65%);
+}
+
+.top-bar {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: #8874ff;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.brand h1 {
+  margin: 0;
+  letter-spacing: 3px;
+}
+
+.brand span, .companion p, footer {
+  color: #aaa6c2;
+  font-size: 13px;
+}
+
+.status {
+  color: #a8f5c4;
+  font-size: 13px;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: #50e89a;
+}
+
+.companion {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.avatar {
+  position: relative;
+  width: 190px;
+  height: 190px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 28px;
+}
+
+.avatar-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #8874ff;
+  filter: blur(55px);
+  opacity: 0.35;
+}
+
+.avatar-placeholder {
+  position: relative;
+  width: 145px;
+  height: 145px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #a99cff;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #51418b, #17152e);
+  box-shadow: 0 0 45px #8874ff55;
+  font-size: 60px;
+  font-weight: bold;
+}
+
+.companion h2 {
+  font-size: 28px;
+  margin: 8px 0;
+}
+
+.listening-status {
+  margin-top: 16px;
+  padding: 9px 17px;
+  border: 1px solid #494263;
+  border-radius: 30px;
+  color: #c4baff;
+  font-size: 12px;
+}
+
+.chat-panel {
+  width: min(650px, 100%);
+  padding: 18px;
+  border: 1px solid #353047;
+  border-radius: 20px;
+  background: #171525;
+}
+
+.welcome-message strong {
+  color: #a99cff;
+}
+
+.welcome-message p {
+  color: #d0cde0;
+  font-size: 14px;
+}
+
+.message-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.message-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #39344e;
+  border-radius: 12px;
+  outline: none;
+  background: #0e0c19;
+  color: white;
+}
+
+.mic-button, .send-button {
+  min-width: 46px;
+  height: 46px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.mic-button {
+  background: #30294b;
+  color: white;
+  font-size: 21px;
+}
+
+.send-button {
+  padding: 0 18px;
+  background: #8874ff;
+  color: white;
+  font-weight: bold;
+}
+
+footer {
+  margin-top: 22px;
+}
+
+@media (max-width: 480px) {
+  .kora-app {
+    padding: 18px;
+  }
+
+  .avatar {
+    width: 155px;
+    height: 155px;
+  }
+
+  .avatar-placeholder {
+    width: 120px;
+    height: 120px;
+  }
+
+  .companion h2 {
+    font-size: 23px;
+  }
+}
