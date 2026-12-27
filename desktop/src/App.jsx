@@ -1,19 +1,17 @@
 
 import { useEffect, useRef, useState } from 'react';
+import KoraScene from './components/kora/KoraScene';
 import './App.css';
 
 const API_URL = import.meta.env.VITE_API_URL || '';
 
 function App() {
-  const [message, setMessage] = useState('');
-  const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [conversationId, setConversationId] = useState(null);
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [conversationActive, setConversationActive] = useState(false);
   const [voiceStatus, setVoiceStatus] = useState('Voice mode is off');
-  const [lastHeard, setLastHeard] = useState('');
 
   const recognitionRef = useRef(null);
   const enabledRef = useRef(false);
@@ -67,11 +65,6 @@ function App() {
     setError('');
     setVoiceStatus('KORA is thinking...');
 
-    setMessages(previous => [
-      ...previous,
-      { role: 'user', content: text }
-    ]);
-
     try {
       const response = await fetch(`${API_URL}/chat`, {
         method: 'POST',
@@ -92,11 +85,6 @@ function App() {
 
       conversationIdRef.current = data.conversation_id;
       setConversationId(data.conversation_id);
-
-      setMessages(previous => [
-        ...previous,
-        { role: 'assistant', content: data.reply }
-      ]);
 
       setVoiceStatus('KORA is speaking...');
       await speak(data.reply);
@@ -120,14 +108,12 @@ function App() {
 
     if (!spokenText || busyRef.current) return;
 
-    console.log('Processing speech:', spokenText);
-
     if (!activeRef.current) {
       const normalized = spokenText.toLowerCase().replace(/[.,!?]/g, '');
       const wakePattern = /\b(?:hi|hey|hello)\s+kora\b/i;
 
       if (!wakePattern.test(normalized)) {
-        setVoiceStatus(`Waiting for Hi KORA... Heard: ${spokenText}`);
+        setVoiceStatus('Waiting for Hi KORA...');
         return;
       }
 
@@ -190,7 +176,6 @@ function App() {
     recognition.maxAlternatives = 3;
 
     recognition.onstart = () => {
-      console.log('KORA microphone started');
       setVoiceStatus(
         activeRef.current
           ? "I'm listening. Go ahead."
@@ -212,12 +197,7 @@ function App() {
       }
 
       if (finalTranscript.trim()) {
-        const heard = finalTranscript.trim();
-
-        console.log('KORA HEARD:', heard);
-        setLastHeard(heard);
-
-        processSpeechRef.current?.(heard);
+        processSpeechRef.current?.(finalTranscript.trim());
       }
     };
 
@@ -243,8 +223,6 @@ function App() {
     };
 
     recognition.onend = () => {
-      console.log('KORA microphone stopped');
-
       if (enabledRef.current && !busyRef.current) {
         clearTimeout(restartTimerRef.current);
         restartTimerRef.current = setTimeout(startRecognition, 1000);
@@ -263,7 +241,6 @@ function App() {
 
   function enableVoice() {
     setError('');
-    setLastHeard('');
 
     if (!recognitionRef.current) {
       setError('Speech recognition unavailable. Use Google Chrome.');
@@ -291,108 +268,15 @@ function App() {
     window.speechSynthesis?.cancel();
   }
 
-  async function sendMessage(event) {
-    event.preventDefault();
-
-    const text = message.trim();
-    if (!text || loading) return;
-
-    setMessage('');
-    await sendToKora(text);
-  }
-
   return (
-    <main className="kora-app">
-      <header className="top-bar">
-        <div className="brand">
-          <div className="brand-icon">K</div>
-          <div>
-            <h1>KORA</h1>
-            <span>Your personal AI companion</span>
-          </div>
-        </div>
-
-        <div className="status">
-          <span className="status-dot"></span>
-          {voiceEnabled ? 'Voice Active' : 'Online'}
-        </div>
-      </header>
-
-      <section className="companion">
-        <div className="avatar">
-          <div className="avatar-glow"></div>
-          <div className="avatar-placeholder">K</div>
-        </div>
-
-        <h2>Hello, I'm KORA.</h2>
-        <p>Your world, your thoughts, your AI companion.</p>
-
-        <span className="listening-status">{voiceStatus}</span>
-
-        <button
-          type="button"
-          className="send-button"
-          onClick={voiceEnabled ? disableVoice : enableVoice}
-        >
-          {voiceEnabled ? 'Disable Voice' : 'Activate KORA'}
-        </button>
-
-        {voiceEnabled && (
-          <p>
-            {conversationActive
-              ? 'Conversation active. Say Goodbye to end.'
-              : 'Say Hi KORA to start talking.'}
-          </p>
-        )}
-
-        {lastHeard && (
-          <p style={{ fontSize: '13px', opacity: 0.7 }}>
-            Last heard: {lastHeard}
-          </p>
-        )}
-      </section>
-
-      <section className="chat-panel">
-        <div className="chat-messages">
-          <div className="welcome-message">
-            <strong>KORA</strong>
-            <p>Hi! I'm here. What would you like to talk about?</p>
-          </div>
-
-          {messages.map((item, index) => (
-            <div className="welcome-message" key={index}>
-              <strong>{item.role === 'user' ? 'YOU' : 'KORA'}</strong>
-              <p>{item.content}</p>
-            </div>
-          ))}
-        </div>
-
-        {error && (
-          <p role="alert" style={{ color: '#ff8585', fontSize: '13px' }}>
-            {error}
-          </p>
-        )}
-
-        <form className="message-form" onSubmit={sendMessage}>
-          <input
-            value={message}
-            onChange={event => setMessage(event.target.value)}
-            placeholder="Talk to KORA..."
-            disabled={loading}
-          />
-
-          <button
-            type="submit"
-            className="send-button"
-            disabled={loading || !message.trim()}
-          >
-            {loading ? 'Wait...' : 'Send'}
-          </button>
-        </form>
-      </section>
-
-      <footer>Made with care. Always here.</footer>
-    </main>
+    <KoraScene
+      voiceEnabled={voiceEnabled}
+      voiceStatus={voiceStatus}
+      conversationActive={conversationActive}
+      loading={loading}
+      error={error}
+      onToggleVoice={voiceEnabled ? disableVoice : enableVoice}
+    />
   );
 }
 
